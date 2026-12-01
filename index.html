@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#163e35">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="stylesheet" href="./style.css">
+<script src="./app.js" defer></script>
+<title>สมุดเงิน · รายรับรายจ่าย</title>
+</head>
+<body>
+<main>
+<header><div class="brand"><span aria-hidden="true">฿</span><h1>สมุดเงิน</h1></div><button id="backup" class="plain">สำรองข้อมูล</button></header>
+<section aria-label="สรุปรายเดือน">
+<div class="section"><h2>ภาพรวมรายเดือน</h2><input type="month" id="month" aria-label="เลือกเดือน"></div>
+<div class="balance"><span>คงเหลือเดือนนี้</span><strong id="balance">฿0.00</strong><div class="split"><div>↙ รายรับ<b id="income">฿0.00</b></div><div>↗ รายจ่าย<b id="expense">฿0.00</b></div></div></div>
+</section>
+<section aria-label="ประวัติรายการ">
+<div class="section"><h2>รายการ</h2><select id="filter" aria-label="กรองประเภท"><option value="">ทุกประเภท</option><option value="income">รายรับ</option><option value="expense">รายจ่าย</option></select></div>
+<ul id="items"></ul>
+</section>
+<div class="dock"><button id="add" class="primary">＋ เพิ่มรายการ</button></div>
+<p id="notice" role="status" hidden></p>
+</main>
+<dialog id="editor">
+<form id="entry">
+<div class="section"><h2 id="formTitle">เพิ่มรายการ</h2><button type="button" class="plain" data-close="editor" aria-label="ปิด">✕</button></div>
+<div class="fields">
+<label>ประเภท<select id="type"><option value="expense">รายจ่าย</option><option value="income">รายรับ</option></select></label>
+<label>จำนวนเงิน (บาท)<input id="amount" required inputmode="decimal" maxlength="13" placeholder="0.00"></label>
+<label>หมวดหมู่<select id="category"></select></label>
+<label>วันที่<input id="date" required type="date" min="1900-01-01" max="9999-12-31"></label>
+<label>รายละเอียด<input id="note" maxlength="120" placeholder="เช่น ค่าอาหารกลางวัน"></label>
+</div>
+<p id="formError" class="error" role="alert"></p>
+<button class="primary" type="submit">บันทึก</button>
+<button id="remove" type="button" class="danger" hidden>ลบรายการ</button>
+</form>
+</dialog>
+<dialog id="dataDialog">
+<div class="section"><h2>สำรองข้อมูล</h2><button class="plain" data-close="dataDialog" aria-label="ปิด">✕</button></div>
+<p>รายการเก็บอยู่ในเบราว์เซอร์นี้ ดาวน์โหลดไฟล์สำรองไว้ก่อนเปลี่ยนเครื่องหรือล้างข้อมูลเบราว์เซอร์</p>
+<button id="download" class="primary">ดาวน์โหลดไฟล์สำรอง</button>
+<button id="restore" class="secondary">นำเข้าไฟล์สำรอง</button>
+<input id="file" type="file" accept=".json,application/json" hidden>
+<p id="dataStatus" role="status"></p>
+</dialog>
+</body></html>
