@@ -3,8 +3,10 @@ const get = id => document.getElementById(id);
 const storageKey = 'samud-ngern:' + new URL('.', location.href).pathname;
 const categories = {
   expense: ['อาหาร', 'เดินทาง', 'ของใช้', 'บิลและที่พัก', 'สุขภาพ', 'อื่น ๆ'],
-  income: ['เงินเดือน', 'รายได้เสริม', 'เงินได้รับ', 'อื่น ๆ']
+  income: ['เงินเดือน', 'รายได้เสริม', 'เงินได้รับ', 'อื่น ๆ', 'Grab']
 };
+const channels = { cash: 'เงินสด', grab: 'ในแอป Grab', bank: 'เข้าบัญชี' };
+let quickChannel = '';
 const format = new Intl.NumberFormat('th-TH', { style: 'currency', currency: 'THB' });
 const money = cents => format.format(cents / 100);
 const thaiDate = new Intl.DateTimeFormat('th-TH', { dateStyle: 'medium', timeZone: 'UTC' });
@@ -22,6 +24,7 @@ function validate(rows) {
         !Object.hasOwn(categories, row.type) || !categories[row.type].includes(row.category) ||
         !Number.isInteger(row.cents) || row.cents < 1 || row.cents > maxCents ||
         !validDate(row.date) || typeof row.note !== 'string' || row.note.length > 120) throw Error();
+    if (row.channel !== undefined && (row.type !== 'income' || row.category !== 'Grab' || !Object.hasOwn(channels, row.channel))) throw Error();
     seen.add(row.id);
   }
   return rows;
@@ -55,6 +58,18 @@ function render() {
   for (const row of monthly) totals[row.type] += row.cents;
   for (const type of Object.keys(totals)) get(type).textContent = money(totals[type]);
   get('balance').textContent = money(totals.income - totals.expense);
+  const byChannel = { cash: 0, grab: 0, bank: 0 };
+  for (const row of monthly) if (row.channel) byChannel[row.channel] += row.cents;
+  const summary = get('channelTotals');
+  summary.replaceChildren();
+  for (const [key, label] of Object.entries(channels)) {
+    const cell = document.createElement('div');
+    const amount = document.createElement('b');
+    cell.textContent = label;
+    amount.textContent = money(byChannel[key]);
+    cell.append(amount);
+    summary.append(cell);
+  }
   const list = get('items');
   list.replaceChildren();
   const visible = monthly.filter(row => !filter || row.type === filter)
@@ -79,7 +94,7 @@ function render() {
     const title = document.createElement('strong');
     title.textContent = row.note || row.category;
     const details = document.createElement('small');
-    details.textContent = row.category + ' · ' + thaiDate.format(new Date(row.date));
+    details.textContent = (row.channel ? 'Grab · ' + channels[row.channel] : row.category) + ' · ' + thaiDate.format(new Date(row.date));
     text.append(title, details);
     const value = document.createElement('span');
     value.className = 'value ' + (incoming ? 'positive' : 'negative');
@@ -95,18 +110,29 @@ function fillCategories() {
   get('category').replaceChildren(...categories[get('type').value].map(name => new Option(name, name)));
 }
 
-function openEditor(row) {
+function updateChannelField() {
+  get('channelField').hidden = Boolean(quickChannel) ||
+    get('type').value !== 'income' || get('category').value !== 'Grab';
+}
+
+function openEditor(row, channel = '') {
+  quickChannel = channel;
+  get('typeField').hidden = Boolean(channel);
+  get('categoryField').hidden = Boolean(channel);
   editing = row ?? null;
-  get('formTitle').textContent = row ? 'แก้ไขรายการ' : 'เพิ่มรายการ';
-  get('type').value = row?.type ?? (get('filter').value || 'expense');
+  get('formTitle').textContent = row ? 'แก้ไขรายการ' : channel ? 'รับ Grab · ' + channels[channel] : 'เพิ่มรายการ';
+  get('type').value = row?.type ?? (channel ? 'income' : (get('filter').value || 'expense'));
   fillCategories();
-  if (row) get('category').value = row.category;
+  if (row || channel) get('category').value = row?.category ?? 'Grab';
+  get('channel').value = row?.channel ?? channel;
+  updateChannelField();
   get('date').value = row?.date ?? today();
   get('amount').value = row ? (row.cents / 100).toFixed(2) : '';
   get('note').value = row?.note ?? '';
   get('remove').hidden = !row;
   get('formError').textContent = '';
   get('editor').showModal();
+  if (channel) get('amount').focus();
 }
 
 get('entry').addEventListener('submit', event => {
@@ -128,6 +154,14 @@ get('entry').addEventListener('submit', event => {
       id: editing?.id ?? (crypto.randomUUID?.() ?? Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-')),
       cents, date, type: get('type').value, category: get('category').value, note: get('note').value.trim()
     };
+    if (row.type === 'income' && row.category === 'Grab') {
+      const channel = quickChannel || get('channel').value;
+      if (!channel) {
+        get('formError').textContent = 'เลือกช่องทางรับเงิน';
+        return;
+      }
+      row.channel = channel;
+    }
     write(editing ? current.map(old => old.id === row.id ? row : old) : [row, ...current]);
     get('month').value = date.slice(0, 7);
     get('filter').value = '';
@@ -188,7 +222,17 @@ get('file').addEventListener('change', async () => {
 });
 
 get('add').addEventListener('click', () => openEditor());
-get('type').addEventListener('change', fillCategories);
+get('channel').replaceChildren(new Option('เลือกช่องทาง', ''),
+  ...Object.entries(channels).map(([key, label]) => new Option(label, key)));
+get('type').addEventListener('change', () => {
+  fillCategories();
+  get('channel').value = '';
+  updateChannelField();
+});
+get('category').addEventListener('change', updateChannelField);
+for (const button of document.querySelectorAll('[data-channel]')) {
+  button.addEventListener('click', () => openEditor(null, button.dataset.channel));
+}
 get('month').addEventListener('change', render);
 get('filter').addEventListener('change', render);
 get('backup').addEventListener('click', () => {

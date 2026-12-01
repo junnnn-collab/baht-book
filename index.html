@@ -13,9 +13,11 @@
 <body>
 <main>
 <header><div class="brand"><span aria-hidden="true">฿</span><h1>สมุดเงิน</h1></div><button id="backup" class="plain">สำรองข้อมูล</button></header>
+<section class="quick" aria-label="บันทึกรายรับ Grab"><h2>บันทึกรายรับ Grab</h2><p>เลือกช่องทางที่ได้รับเงิน</p><div class="channels"><button data-channel="cash">เงินสด</button><button data-channel="grab">ในแอป Grab</button><button data-channel="bank">เข้าบัญชี</button></div></section>
 <section aria-label="สรุปรายเดือน">
 <div class="section"><h2>ภาพรวมรายเดือน</h2><input type="month" id="month" aria-label="เลือกเดือน"></div>
 <div class="balance"><span>คงเหลือเดือนนี้</span><strong id="balance">฿0.00</strong><div class="split"><div>↙ รายรับ<b id="income">฿0.00</b></div><div>↗ รายจ่าย<b id="expense">฿0.00</b></div></div></div>
+<h3>รายรับ Grab แยกช่องทาง</h3><div id="channelTotals" class="channel-totals"></div>
 </section>
 <section aria-label="ประวัติรายการ">
 <div class="section"><h2>รายการ</h2><select id="filter" aria-label="กรองประเภท"><option value="">ทุกประเภท</option><option value="income">รายรับ</option><option value="expense">รายจ่าย</option></select></div>
@@ -28,9 +30,10 @@
 <form id="entry">
 <div class="section"><h2 id="formTitle">เพิ่มรายการ</h2><button type="button" class="plain" data-close="editor" aria-label="ปิด">✕</button></div>
 <div class="fields">
-<label>ประเภท<select id="type"><option value="expense">รายจ่าย</option><option value="income">รายรับ</option></select></label>
+<label id="typeField">ประเภท<select id="type"><option value="expense">รายจ่าย</option><option value="income">รายรับ</option></select></label>
 <label>จำนวนเงิน (บาท)<input id="amount" required inputmode="decimal" maxlength="13" placeholder="0.00"></label>
-<label>หมวดหมู่<select id="category"></select></label>
+<label id="categoryField">หมวดหมู่<select id="category"></select></label>
+<label id="channelField" hidden>ช่องทางรับเงิน<select id="channel"></select></label>
 <label>วันที่<input id="date" required type="date" min="1900-01-01" max="9999-12-31"></label>
 <label>รายละเอียด<input id="note" maxlength="120" placeholder="เช่น ค่าอาหารกลางวัน"></label>
 </div>

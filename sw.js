@@ -1,4 +1,4 @@
-const CACHE = 'samud-ngern-v1:' + self.registration.scope;
+const CACHE = 'samud-ngern-v2:' + self.registration.scope;
 const BASE = self.registration.scope;
 const assets = ['./', './index.html', './style.css', './app.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', event => {
