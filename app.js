@@ -3,7 +3,7 @@ const get = id => document.getElementById(id);
 const storageKey = 'samud-ngern:' + new URL('.', location.href).pathname;
 const categories = {
   expense: ['อาหาร', 'เดินทาง', 'ของใช้', 'บิลและที่พัก', 'สุขภาพ', 'อื่น ๆ'],
-  income: ['เงินเดือน', 'รายได้เสริม', 'เงินได้รับ', 'อื่น ๆ', 'Grab']
+  income: ['เงินเดือน', 'รายได้เสริม', 'เงินได้รับ', 'อื่น ๆ', 'Grab', 'Exchange']
 };
 const channels = { cash: 'เงินสด', grab: 'ในแอป Grab', bank: 'เข้าบัญชี' };
 const banks = { kplus: 'K+', scb: 'SCB' };

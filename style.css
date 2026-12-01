@@ -27,3 +27,26 @@ dialog::backdrop{background:#112c2870}dialog p{margin:10px 0}.fields{display:gri
 .channels button{background:#fff;padding:8px 4px;min-height:52px;font-size:13px}
 h3{font-size:14px;margin:14px 0 6px}
 .channel-totals div{background:#e6efda;border-radius:12px;padding:8px 6px;text-align:center;font-size:12px;overflow-wrap:anywhere}.channel-totals b{display:block;font-size:14px;margin-top:3px}
+
+@media (max-width: 480px) {
+  main{padding:14px 12px calc(82px + env(safe-area-inset-bottom))}
+  header{margin-bottom:14px}
+  .brand{gap:8px}
+  .brand span{width:36px;height:36px;border-radius:11px;font-size:19px}
+  h1{font-size:21px}h2{font-size:16px}
+  .section{gap:6px;margin-bottom:8px}
+  section+section{margin-top:14px}
+  #month,#filter{max-width:50%;padding-inline:6px;font-size:14px}
+  .quick,.balance{border-radius:16px;padding:12px}
+  .quick p{margin-bottom:8px}
+  .channels button{min-height:44px;padding:4px 2px;font-size:12px;overflow-wrap:anywhere}
+  .balance strong{margin:4px 0 9px}
+  .split div{padding:6px 8px}
+  .channel-totals div{padding:5px 3px}
+  .empty{padding:17px 8px}
+  .dock{padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+  .dock .primary{min-height:44px}
+  dialog{width:min(calc(100% - 20px),440px);max-height:calc(100% - 20px);padding:12px;border-radius:16px}
+  .fields input,.fields select{font-size:16px;padding:6px 9px}
+  .row{column-gap:6px}
+}
