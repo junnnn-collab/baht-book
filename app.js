@@ -6,6 +6,7 @@ const categories = {
   income: ['เงินเดือน', 'รายได้เสริม', 'เงินได้รับ', 'อื่น ๆ', 'Grab']
 };
 const channels = { cash: 'เงินสด', grab: 'ในแอป Grab', bank: 'เข้าบัญชี' };
+const banks = { kplus: 'K+', scb: 'SCB' };
 let quickChannel = '';
 const format = new Intl.NumberFormat('th-TH', { style: 'currency', currency: 'THB' });
 const money = cents => format.format(cents / 100);
@@ -25,6 +26,7 @@ function validate(rows) {
         !Number.isInteger(row.cents) || row.cents < 1 || row.cents > maxCents ||
         !validDate(row.date) || typeof row.note !== 'string' || row.note.length > 120) throw Error();
     if (row.channel !== undefined && (row.type !== 'income' || row.category !== 'Grab' || !Object.hasOwn(channels, row.channel))) throw Error();
+    if (row.bank !== undefined && (row.channel !== 'bank' || !Object.hasOwn(banks, row.bank))) throw Error();
     seen.add(row.id);
   }
   return rows;
@@ -94,7 +96,7 @@ function render() {
     const title = document.createElement('strong');
     title.textContent = row.note || row.category;
     const details = document.createElement('small');
-    details.textContent = (row.channel ? 'Grab · ' + channels[row.channel] : row.category) + ' · ' + thaiDate.format(new Date(row.date));
+    details.textContent = (row.channel ? 'Grab · ' + channels[row.channel] + (row.bank ? ' · ' + banks[row.bank] : '') : row.category) + ' · ' + thaiDate.format(new Date(row.date));
     text.append(title, details);
     const value = document.createElement('span');
     value.className = 'value ' + (incoming ? 'positive' : 'negative');
@@ -113,6 +115,8 @@ function fillCategories() {
 function updateChannelField() {
   get('channelField').hidden = Boolean(quickChannel) ||
     get('type').value !== 'income' || get('category').value !== 'Grab';
+  get('bankField').hidden = get('type').value !== 'income' || get('category').value !== 'Grab' ||
+    (quickChannel || get('channel').value) !== 'bank';
 }
 
 function openEditor(row, channel = '') {
@@ -125,6 +129,7 @@ function openEditor(row, channel = '') {
   fillCategories();
   if (row || channel) get('category').value = row?.category ?? 'Grab';
   get('channel').value = row?.channel ?? channel;
+  get('bank').value = row?.bank ?? '';
   updateChannelField();
   get('date').value = row?.date ?? today();
   get('amount').value = row ? (row.cents / 100).toFixed(2) : '';
@@ -161,6 +166,15 @@ get('entry').addEventListener('submit', event => {
         return;
       }
       row.channel = channel;
+      if (channel === 'bank') {
+        const bank = get('bank').value;
+        if (!bank && !(editing?.channel === 'bank' && !editing.bank)) {
+          get('formError').textContent = 'เลือกบัญชี K+ หรือ SCB';
+          get('bank').focus();
+          return;
+        }
+        if (bank) row.bank = bank;
+      }
     }
     write(editing ? current.map(old => old.id === row.id ? row : old) : [row, ...current]);
     get('month').value = date.slice(0, 7);
@@ -230,6 +244,7 @@ get('type').addEventListener('change', () => {
   updateChannelField();
 });
 get('category').addEventListener('change', updateChannelField);
+get('channel').addEventListener('change', updateChannelField);
 for (const button of document.querySelectorAll('[data-channel]')) {
   button.addEventListener('click', () => openEditor(null, button.dataset.channel));
 }

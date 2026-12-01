@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#163e35">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
-<link rel="stylesheet" href="./style.css?v=2">
-<script src="./app.js?v=2" defer></script>
+<link rel="stylesheet" href="./style.css?v=3">
+<script src="./app.js?v=3" defer></script>
 <title>สมุดเงิน · รายรับรายจ่าย</title>
 </head>
 <body>
@@ -34,6 +34,7 @@
 <label>จำนวนเงิน (บาท)<input id="amount" required inputmode="decimal" maxlength="13" placeholder="0.00"></label>
 <label id="categoryField">หมวดหมู่<select id="category"></select></label>
 <label id="channelField" hidden>ช่องทางรับเงิน<select id="channel"></select></label>
+<label id="bankField" hidden>บัญชีที่รับเงิน<select id="bank"><option value="">เลือกบัญชี</option><option value="kplus">K+</option><option value="scb">SCB</option></select></label>
 <label>วันที่<input id="date" required type="date" min="1900-01-01" max="9999-12-31"></label>
 <label>รายละเอียด<input id="note" maxlength="120" placeholder="เช่น ค่าอาหารกลางวัน"></label>
 </div>
